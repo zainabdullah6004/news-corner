@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0">
+<title>পারিবারিক নিউজ কর্নার</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF7EE;
+    --ink:#1F2A44;
+    --red:#B23A2F;
+    --gold:#C9A227;
+    --card:#FFFFFF;
+    --muted:#6B7280;
+    --line:#E7E0CF;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+    font-family:"Hind Siliguri",sans-serif;font-size:19px;line-height:1.55;}
+  h1,h2,h3{font-family:"Noto Serif Bengali",serif;margin:0;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* ---------- Masthead ---------- */
+  header.masthead{
+    background:var(--ink);color:var(--paper);
+    padding:18px 16px 14px;
+    position:sticky;top:0;z-index:20;
+    box-shadow:0 2px 6px rgba(0,0,0,.15);
+  }
+  .masthead-row{display:flex;align-items:center;justify-content:space-between;}
+  .masthead h1{font-size:26px;letter-spacing:.3px;}
+  .masthead .date{font-size:14px;color:#C9CEDB;margin-top:2px;}
+  .gear-btn{
+    background:none;border:2px solid var(--paper);color:var(--paper);
+    border-radius:50%;width:46px;height:46px;font-size:22px;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .gear-btn:active{background:rgba(255,255,255,.15);}
+  .rule{height:4px;background:linear-gradient(90deg,var(--red),var(--gold));margin-top:12px;border-radius:2px;}
+  .channel-ticker{
+    margin-top:10px;font-size:14px;color:#DCD6C4;
+    white-space:nowrap;overflow-x:auto;
+  }
+  .channel-ticker span{display:inline-block;margin-right:14px;}
+  .channel-ticker span::after{content:"•";margin-left:14px;color:var(--gold);}
+  .channel-ticker span:last-child::after{content:"";}
+
+  main{max-width:640px;margin:0 auto;padding:16px 14px 60px;}
+
+  /* ---------- Settings panel ---------- */
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px;margin-bottom:18px;
+  }
+  .panel h2{font-size:20px;margin-bottom:10px;color:var(--red);}
+  .panel p.hint{font-size:15.5px;color:var(--muted);margin:6px 0 14px;}
+  label{display:block;font-weight:600;margin-bottom:6px;font-size:16px;}
+  input[type=text],input[type=password]{
+    width:100%;padding:13px 12px;font-size:17px;border:2px solid var(--line);
+    border-radius:10px;margin-bottom:12px;font-family:inherit;background:#fff;color:var(--ink);
+  }
+  input:focus{outline:none;border-color:var(--gold);}
+  .btn{
+    display:inline-block;padding:13px 20px;border-radius:10px;border:none;
+    font-size:17px;font-weight:600;
+  }
+  .btn-primary{background:var(--red);color:#fff;width:100%;}
+  .btn-primary:active{background:#8f2d24;}
+  .btn-secondary{background:var(--ink);color:#fff;width:100%;margin-top:8px;}
+  .btn-outline{background:none;border:2px solid var(--ink);color:var(--ink);width:100%;margin-top:14px;}
+  .row-flex{display:flex;gap:8px;}
+  .row-flex input{flex:1;}
+  .row-flex .btn{flex-shrink:0;padding:13px 18px;}
+
+  .channel-list{margin-top:6px;}
+  .channel-item{
+    display:flex;align-items:center;gap:10px;padding:10px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .channel-item img{width:38px;height:38px;border-radius:50%;flex-shrink:0;object-fit:cover;background:var(--line);}
+  .channel-item .name{flex:1;font-weight:600;font-size:16.5px;}
+  .remove-btn{
+    background:none;border:1px solid var(--red);color:var(--red);
+    border-radius:8px;padding:6px 10px;font-size:14px;
+  }
+  .status-msg{font-size:15px;margin:8px 0;color:var(--muted);}
+  .status-msg.error{color:var(--red);font-weight:600;}
+
+  details.help{margin-top:14px;font-size:15px;}
+  details.help summary{cursor:pointer;color:var(--ink);font-weight:600;}
+  details.help ol{padding-left:20px;color:var(--muted);}
+  details.help li{margin-bottom:6px;}
+  details.help a{color:var(--red);}
+
+  /* ---------- Feed ---------- */
+  .empty-state{
+    text-align:center;padding:50px 20px;color:var(--muted);
+  }
+  .empty-state h2{color:var(--ink);font-size:22px;margin-bottom:10px;}
+
+  .video-card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    margin-bottom:16px;overflow:hidden;
+  }
+  .thumb-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;cursor:pointer;}
+  .thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
+  .play-badge{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  }
+  .play-badge span{
+    width:56px;height:56px;border-radius:50%;background:rgba(178,58,47,.92);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;
+  }
+  .video-card iframe{width:100%;aspect-ratio:16/9;border:0;display:block;}
+  .video-info{padding:12px 14px 14px;}
+  .video-title{font-size:18px;font-weight:600;margin-bottom:6px;}
+  .video-meta{font-size:14.5px;color:var(--muted);display:flex;justify-content:space-between;}
+  .video-meta .ch{color:var(--red);font-weight:600;}
+
+  .loadmore-wrap{text-align:center;margin-top:10px;}
+  .loadmore-wrap .btn{width:auto;padding:14px 30px;}
+
+  .top-actions{display:flex;gap:10px;margin-bottom:16px;}
+  .top-actions .btn{flex:1;}
+  .btn-ghost{background:#fff;border:2px solid var(--ink);color:var(--ink);}
+
+  .filter-row{
+    display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding-bottom:2px;
+  }
+  .filter-chip{
+    flex-shrink:0;background:#fff;border:2px solid var(--line);color:var(--ink);
+    padding:10px 16px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap;
+  }
+  .filter-chip.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+
+  /* ---------- Greeting ---------- */
+  .greeting-box{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 20px;margin-bottom:14px;
+    border-left:5px solid var(--red);
+  }
+  .greeting-box .hello{font-size:22px;color:var(--red);margin-bottom:4px;}
+  .greeting-box .name{font-size:24px;font-weight:700;margin-bottom:10px;}
+  .greeting-box .warn{font-size:16px;color:var(--muted);line-height:1.6;}
+
+  /* ---------- Marquee (shown while a video plays) ---------- */
+  .marquee-bar{
+    background:rgba(31,42,68,.92);color:#fff;
+    overflow:hidden;white-space:nowrap;padding:8px 0;
+    border-top:2px solid var(--gold);
+  }
+  .marquee-bar .track{
+    display:inline-block;padding-left:100%;
+    font-size:15.5px;font-weight:600;
+    animation:marquee-scroll 16s linear infinite;
+  }
+  @keyframes marquee-scroll{
+    0%{transform:translateX(0);}
+    100%{transform:translateX(-100%);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .marquee-bar .track{animation:none;padding-left:14px;}
+  }
+
+  /* ---------- Full-screen break reminder ---------- */
+  .fullscreen-overlay{
+    position:fixed;inset:0;z-index:100;
+    background:rgba(31,42,68,.97);
+    display:flex;align-items:center;justify-content:center;
+    padding:30px;text-align:center;color:#fff;
+    animation:fade-in .3s ease;
+  }
+  @keyframes fade-in{from{opacity:0;}to{opacity:1;}}
+  .overlay-box{max-width:460px;}
+  .overlay-box .icon{font-size:44px;margin-bottom:14px;}
+  .overlay-box h2{font-size:25px;color:var(--gold);margin-bottom:14px;}
+  .overlay-box p{font-size:19px;line-height:1.65;margin-bottom:18px;}
+  .overlay-box .sub{font-size:15.5px;color:#C9CEDB;margin-bottom:28px;}
+  .overlay-box .btn-skip{
+    background:var(--red);color:#fff;padding:15px 34px;border-radius:12px;
+    font-size:18px;font-weight:700;border:none;
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-row">
+    <div>
+      <h1>পারিবারিক নিউজ কর্নার</h1>
+      <div class="date" id="todayDate"></div>
+    </div>
+    <button class="gear-btn" id="gearBtn" aria-label="সেটিংস">⚙</button>
+  </div>
+  <div class="rule"></div>
+  <div class="channel-ticker" id="channelTicker"></div>
+</header>
+
+<main>
+
+  <!-- SETTINGS PANEL -->
+  <section class="panel" id="settingsPanel" style="display:none;">
+    <h2>সেটিংস</h2>
+
+    <label for="apiKeyInput">YouTube API Key</label>
+    <input type="password" id="apiKeyInput" placeholder="আপনার ফ্রি API key এখানে বসান">
+    <details class="help">
+      <summary>API key কোথা থেকে পাবো?</summary>
+      <ol>
+        <li><a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a>-এ যান, একটি নতুন প্রজেক্ট বানান।</li>
+        <li>"APIs & Services" → "Library"-তে গিয়ে <b>YouTube Data API v3</b> খুঁজে "Enable" করুন।</li>
+        <li>"Credentials" → "Create Credentials" → "API Key" এ ক্লিক করুন।</li>
+        <li>যে key পাবেন, সেটা কপি করে উপরে বসান। এটা সম্পূর্ণ ফ্রি (দৈনিক সীমার মধ্যে)।</li>
+      </ol>
+    </details>
+
+    <div style="margin-top:18px;">
+      <label for="channelInput">চ্যানেলের লিংক বা @হ্যান্ডেল যোগ করুন</label>
+      <div class="row-flex">
+        <input type="text" id="channelInput" placeholder="যেমনঃ youtube.com/@somoynews">
+        <button class="btn btn-primary" id="addChannelBtn">যোগ করুন</button>
+      </div>
+      <label for="channelCategorySelect" style="margin-top:8px;">এই চ্যানেলটি কোন বিভাগে রাখবেন?</label>
+      <select id="channelCategorySelect" style="width:100%;padding:12px;font-size:16px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);margin-bottom:12px;">
+        <option value="bangla">🇧🇩 বাংলা নিউজ চ্যানেল</option>
+        <option value="international">🌍 আন্তর্জাতিক নিউজ চ্যানেল</option>
+        <option value="islamic">🕌 ইসলামিক মিডিয়া</option>
+        <option value="other">অন্যান্য</option>
+      </select>
+      <p class="hint" style="margin-top:-6px;">এই বিভাগ অনুযায়ী পরে হোম পেজের ফিল্টার বাটনে ভিডিও আলাদা করে দেখানো হবে।</p>
+      <div class="status-msg" id="addStatus"></div>
+    </div>
+
+    <details class="help" style="margin-top:16px;">
+      <summary>একসাথে অনেকগুলো চ্যানেল যোগ করুন</summary>
+      <p class="hint" style="margin:8px 0;">নিচের বক্সে প্রতি লাইনে একটি করে হ্যান্ডেল/লিংক আছে (আপনার পাঠানো তালিকা আগে থেকেই বসানো)। চাইলে বাদ দিন বা আরও যোগ করুন, তারপর নিচের বাটনে চাপ দিন — সবগুলো একে একে যোগ হয়ে যাবে।</p>
+      <textarea id="bulkInput" rows="10" style="width:100%;padding:10px;font-size:14.5px;border:2px solid var(--line);border-radius:10px;font-family:monospace;">
+# দেশি নিউজ চ্যানেল
+@independenttelevision
+@somoytvnet
+@jamunatvbd
+@channelionline
+@ekattortv
+@rtvonline
+@atnnewstv
+@channel24bd
+@news24bdtv
+@dbcnewsbd
+@banglavisionnews
+@ekusheytvonlinetv
+@gtvnewsonline
+@mytvbangla
+
+# আন্তর্জাতিক নিউজ (বাংলা)
+@bbcnewsbangla
+@voabangla
+@dwbangle
+@rfibangla
+@anadoluagencybengali
+@akashapon
+@aljazeera
+
+# ইসলামিক কন্টেন্ট ও দাওয়াতি চ্যানেল
+@shaykhahmadullah
+@assunnahfoundation
+@drzakirbengali
+@drzakirchannel
+@maulanatariqjamilofficial
+@peacetvbangla
+@islamicfoundation
+@mercymissionbd
+@albayinahmedia
+@muftimenk
+@pathtoparadise
+@pathtojannah
+@quraneralo
+@quranernoor
+@sunnahbd
+@sunnahvision
+@dawahilallah
+@dawahtvbangla
+@islamtodaybangla
+@islamicinsight
+@islamicresearchcenter
+@manhajbd
+@alhidaayahmedia
+@tawhidmedia
+@bayaanfoundation
+@ilmhouse
+@hasanatbd
+@minaretbd
+@noorchannelbangla
+@iqrabanglatv
+@madanichannelbangla
+@hadithbd
+@islameralo
+@banglaislamicwaz
+@islamicicon
+</textarea>
+      <button class="btn btn-secondary" id="bulkAddBtn" style="margin-top:10px;">তালিকার সবগুলো যোগ করুন</button>
+      <div class="status-msg" id="bulkStatus"></div>
+    </details>
+
+    <div class="channel-list" id="channelList"></div>
+
+    <div style="margin-top:18px;">
+      <label for="fatherNameInput">যাকে স্বাগত জানানো হবে (নাম)</label>
+      <input type="text" id="fatherNameInput" placeholder="যেমনঃ ডাঃ মোঃ আবু সিদ্দিক">
+    </div>
+
+    <div style="margin-top:6px;">
+      <label for="warnMsgInput">সতর্কবার্তা যোগ করুন (১-২ লাইন)</label>
+      <div class="row-flex">
+        <input type="text" id="warnMsgInput" placeholder="নতুন সতর্কবার্তা লিখুন">
+        <button class="btn btn-primary" id="addWarnBtn">যোগ করুন</button>
+      </div>
+      <p class="hint" style="margin-top:2px;">একাধিক বার্তা যোগ করলে ভিডিও চলার সময় সেগুলো পালাক্রমে ঘুরিয়ে দেখানো হবে।</p>
+      <div class="channel-list" id="warnList"></div>
+    </div>
+
+    <button class="btn btn-secondary" id="saveCloseBtn">সেভ করে বন্ধ করুন</button>
+  </section>
+
+  <!-- FEED -->
+  <section id="feedSection">
+    <div class="greeting-box" id="greetingBox" style="display:none;">
+      <div class="hello" id="helloLine"></div>
+      <div class="name" id="nameLine"></div>
+      <div class="warn" id="warnLine"></div>
+    </div>
+
+    <div class="top-actions" id="topActions" style="display:none;">
+      <button class="btn btn-ghost" id="refreshBtn">🔄 রিফ্রেশ করুন</button>
+    </div>
+
+    <div class="filter-row" id="filterRow" style="display:none;">
+      <button class="filter-chip active" data-filter="all">সব</button>
+      <button class="filter-chip" data-filter="bangla">🇧🇩 বাংলা নিউজ</button>
+      <button class="filter-chip" data-filter="international">🌍 আন্তর্জাতিক নিউজ</button>
+      <button class="filter-chip" data-filter="islamic">🕌 ইসলামিক মিডিয়া</button>
+    </div>
+
+    <div id="feedList"></div>
+
+    <div class="empty-state" id="emptyState">
+      <h2>কোনো চ্যানেল যোগ করা নেই</h2>
+      <p>উপরে ডান দিকের ⚙ বাটনে চাপ দিয়ে API key ও পছন্দের নিউজ চ্যানেল যোগ করুন। এরপর শুধু সেই চ্যানেলগুলোর ভিডিওই এখানে দেখাবে।</p>
+    </div>
+
+    <div class="loadmore-wrap" id="loadMoreWrap" style="display:none;">
+      <button class="btn btn-outline" id="loadMoreBtn">আরও পুরনো ভিডিও দেখুন</button>
+    </div>
+  </section>
+
+</main>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+/* ---------------- State ---------------- */
+let apiKey = localStorage.getItem('nc_api_key') || '';
+let channels = JSON.parse(localStorage.getItem('nc_channels') || '[]');
+let fatherName = localStorage.getItem('nc_name') || 'ডাঃ মোঃ আবু সিদ্দিক';
+let warnMsgs = JSON.parse(localStorage.getItem('nc_warns') || 'null');
+if(!warnMsgs){
+  const oldSingle = localStorage.getItem('nc_warn');
+  warnMsgs = oldSingle ? [oldSingle] : ['সময় আমাদের সবচেয়ে মূল্যবান সম্পদ — প্রয়োজনীয় খবরটুকু দেখে চোখ ও শরীরকে একটু বিশ্রাম দিন।'];
+}
+function saveWarns(){ localStorage.setItem('nc_warns', JSON.stringify(warnMsgs)); }
+
+/* ---------------- YouTube IFrame Player API (no external app/link fallback) ---------------- */
+let ytApiReady = false;
+let ytPendingQueue = [];
+window.onYouTubeIframeAPIReady = function(){
+  ytApiReady = true;
+  ytPendingQueue.forEach(fn=>fn());
+  ytPendingQueue = [];
+};
+function createYtPlayer(containerId, videoId, onFail){
+  const make = ()=>{
+    try{
+      new YT.Player(containerId, {
+        videoId: videoId,
+        width: '100%',
+        height: '100%',
+        host: 'https://www.youtube-nocookie.com',
+        playerVars:{ autoplay:1, rel:0, modestbranding:1, playsinline:1, fs:1 },
+        events:{
+          onError: function(){ onFail(); }
+        }
+      });
+    }catch(e){ onFail(); }
+  };
+  if(ytApiReady) make(); else ytPendingQueue.push(make);
+}
+// channels: [{id, title, thumb, uploadsPlaylistId, nextPageToken, exhausted}]
+let loadedVideos = []; // merged, sorted desc by publishedAt
+let loadedVideoIds = new Set();
+let currentFilter = 'all';
+
+/* ---------------- Init ---------------- */
+document.getElementById('todayDate').textContent = new Date().toLocaleDateString('bn-BD', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+document.getElementById('apiKeyInput').value = apiKey;
+document.getElementById('fatherNameInput').value = fatherName;
+
+const gearBtn = document.getElementById('gearBtn');
+const settingsPanel = document.getElementById('settingsPanel');
+const feedSection = document.getElementById('feedSection');
+
+gearBtn.addEventListener('click', ()=>{
+  const showing = settingsPanel.style.display !== 'none';
+  settingsPanel.style.display = showing ? 'none' : 'block';
+  feedSection.style.display = showing ? 'block' : 'none';
+  if(!showing){ renderChannelList(); renderWarnList(); }
+});
+
+document.getElementById('addWarnBtn').addEventListener('click', ()=>{
+  const input = document.getElementById('warnMsgInput');
+  const txt = input.value.trim();
+  if(!txt) return;
+  warnMsgs.push(txt);
+  saveWarns();
+  input.value = '';
+  renderWarnList();
+});
+
+function renderWarnList(){
+  const wrap = document.getElementById('warnList');
+  wrap.innerHTML = '';
+  warnMsgs.forEach((msg, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'channel-item';
+    div.innerHTML = `
+      <div class="name">${escapeHtml(msg)}</div>
+      <button class="remove-btn" data-widx="${idx}">সরান</button>
+    `;
+    wrap.appendChild(div);
+  });
+  wrap.querySelectorAll('.remove-btn').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      const i = parseInt(e.target.getAttribute('data-widx'));
+      warnMsgs.splice(i,1);
+      if(!warnMsgs.length) warnMsgs.push('সময় আমাদের সবচেয়ে মূল্যবান সম্পদ — প্রয়োজনীয় খবরটুকু দেখে চোখ ও শরীরকে একটু বিশ্রাম দিন।');
+      saveWarns();
+      renderWarnList();
+    });
+  });
+}
+
+document.getElementById('saveCloseBtn').addEventListener('click', ()=>{
+  fatherName = document.getElementById('fatherNameInput').value.trim() || fatherName;
+  localStorage.setItem('nc_name', fatherName);
+  settingsPanel.style.display = 'none';
+  feedSection.style.display = 'block';
+  renderTicker();
+  renderGreeting();
+  refreshFeed();
+});
+
+document.getElementById('refreshBtn').addEventListener('click', refreshFeed);
+document.getElementById('loadMoreBtn').addEventListener('click', loadOlder);
+
+document.querySelectorAll('.filter-chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    currentFilter = chip.getAttribute('data-filter');
+    document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    renderFeed();
+  });
+});
+
+function saveState(){
+  localStorage.setItem('nc_api_key', apiKey);
+  localStorage.setItem('nc_channels', JSON.stringify(channels));
+}
+
+/* ---------------- Add channel ---------------- */
+document.getElementById('addChannelBtn').addEventListener('click', async ()=>{
+  apiKey = document.getElementById('apiKeyInput').value.trim();
+  const input = document.getElementById('channelInput').value.trim();
+  const statusEl = document.getElementById('addStatus');
+  statusEl.className = 'status-msg';
+
+  if(!apiKey){
+    statusEl.textContent = 'আগে API key বসান।';
+    statusEl.className = 'status-msg error';
+    return;
+  }
+  if(!input){
+    statusEl.textContent = 'চ্যানেলের লিংক বা নাম লিখুন।';
+    statusEl.className = 'status-msg error';
+    return;
+  }
+  statusEl.textContent = 'খোঁজা হচ্ছে...';
+  saveState();
+
+  try{
+    const ch = await resolveChannel(input, apiKey);
+    if(!ch){
+      statusEl.textContent = 'চ্যানেল খুঁজে পাওয়া যায়নি। লিংকটি আবার চেক করুন।';
+      statusEl.className = 'status-msg error';
+      return;
+    }
+    if(channels.some(c=>c.id===ch.id)){
+      statusEl.textContent = 'এই চ্যানেল আগেই যোগ করা আছে।';
+      return;
+    }
+    ch.category = document.getElementById('channelCategorySelect').value;
+    channels.push(ch);
+    saveState();
+    document.getElementById('channelInput').value = '';
+    statusEl.textContent = `যোগ হয়েছে: ${ch.title}`;
+    renderChannelList();
+  }catch(err){
+    statusEl.textContent = 'সমস্যা হয়েছে। API key ঠিক আছে কিনা দেখুন। (' + err.message + ')';
+    statusEl.className = 'status-msg error';
+  }
+});
+
+document.getElementById('bulkAddBtn').addEventListener('click', async ()=>{
+  apiKey = document.getElementById('apiKeyInput').value.trim();
+  const statusEl = document.getElementById('bulkStatus');
+  statusEl.className = 'status-msg';
+  if(!apiKey){
+    statusEl.textContent = 'আগে API key বসান।';
+    statusEl.className = 'status-msg error';
+    return;
+  }
+  saveState();
+  const raw = document.getElementById('bulkInput').value;
+  const rawLines = raw.split('\n').map(l=>l.trim()).filter(l=>l);
+  let added=0, skipped=0, failed=0;
+  let cat = 'other';
+  const btn = document.getElementById('bulkAddBtn');
+  btn.disabled = true;
+  const lineCount = rawLines.filter(l=>!l.startsWith('#')).length;
+  let processed = 0;
+  for(let i=0;i<rawLines.length;i++){
+    const line = rawLines[i];
+    if(line.startsWith('#')){
+      if(line.includes('দেশি')) cat = 'bangla';
+      else if(line.includes('আন্তর্জাতিক')) cat = 'international';
+      else if(line.includes('ইসলামিক')) cat = 'islamic';
+      else cat = 'other';
+      continue;
+    }
+    processed++;
+    statusEl.textContent = `যোগ করা হচ্ছে... (${processed}/${lineCount}) — এখন পর্যন্ত: ${added} নতুন`;
+    try{
+      const ch = await resolveChannel(line, apiKey);
+      if(!ch){ failed++; continue; }
+      if(channels.some(c=>c.id===ch.id)){ skipped++; continue; }
+      ch.category = cat;
+      channels.push(ch);
+      added++;
+      saveState();
+      renderChannelList();
+    }catch(e){
+      failed++;
+    }
+    await new Promise(r=>setTimeout(r,120));
+  }
+  btn.disabled = false;
+  statusEl.textContent = `সম্পন্ন হয়েছে — নতুন যোগ হয়েছে: ${added}, আগে থেকেই ছিল: ${skipped}, খুঁজে পাওয়া যায়নি: ${failed}`;
+});
+
+async function resolveChannel(input, key){
+  let channelId = null;
+  const chanMatch = input.match(/channel\/(UC[\w-]{20,})/);
+  const handleMatch = input.match(/@([\w.-]+)/);
+  const userMatch = input.match(/\/(?:c|user)\/([\w-]+)/);
+
+  if(chanMatch){
+    channelId = chanMatch[1];
+  } else if(handleMatch || input.startsWith('@') || (!input.includes('/') && !input.includes(' '))){
+    const handle = handleMatch ? handleMatch[1] : input.replace(/^@/, '');
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails&forHandle=${encodeURIComponent(handle)}&key=${key}`);
+    const d = await r.json();
+    if(d.items && d.items.length){
+      return buildChannelObj(d.items[0]);
+    }
+  } else if(userMatch){
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails&forUsername=${encodeURIComponent(userMatch[1])}&key=${key}`);
+    const d = await r.json();
+    if(d.items && d.items.length) return buildChannelObj(d.items[0]);
+  }
+
+  if(channelId){
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails&id=${channelId}&key=${key}`);
+    const d = await r.json();
+    if(d.items && d.items.length) return buildChannelObj(d.items[0]);
+  }
+
+  // fallback: search by name/text
+  const sr = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&maxResults=1&q=${encodeURIComponent(input)}&key=${key}`);
+  const sd = await sr.json();
+  if(sd.items && sd.items.length){
+    const cid = sd.items[0].snippet.channelId || sd.items[0].id.channelId;
+    const r2 = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails&id=${cid}&key=${key}`);
+    const d2 = await r2.json();
+    if(d2.items && d2.items.length) return buildChannelObj(d2.items[0]);
+  }
+  return null;
+}
+
+function buildChannelObj(item){
+  return {
+    id: item.id,
+    title: item.snippet.title,
+    thumb: item.snippet.thumbnails && item.snippet.thumbnails.default ? item.snippet.thumbnails.default.url : '',
+    uploadsPlaylistId: item.contentDetails.relatedPlaylists.uploads,
+    nextPageToken: null,
+    exhausted: false,
+    category: 'other'
+  };
+}
+
+function categoryLabel(cat){
+  if(cat==='bangla') return '🇧🇩 বাংলা নিউজ';
+  if(cat==='international') return '🌍 আন্তর্জাতিক নিউজ';
+  if(cat==='islamic') return '🕌 ইসলামিক মিডিয়া';
+  return 'অন্যান্য';
+}
+
+/* ---------------- Render channel list (settings) ---------------- */
+function renderChannelList(){
+  const wrap = document.getElementById('channelList');
+  wrap.innerHTML = '';
+  channels.forEach((ch, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'channel-item';
+    div.innerHTML = `
+      <img src="${ch.thumb}" alt="">
+      <div class="name">${ch.title}<br><span style="font-weight:400;font-size:13.5px;color:var(--muted);">${categoryLabel(ch.category)}</span></div>
+      <button class="remove-btn" data-idx="${idx}">সরান</button>
+    `;
+    wrap.appendChild(div);
+  });
+  wrap.querySelectorAll('.remove-btn').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      const i = parseInt(e.target.getAttribute('data-idx'));
+      channels.splice(i,1);
+      saveState();
+      renderChannelList();
+    });
+  });
+}
+
+function renderGreeting(){
+  const box = document.getElementById('greetingBox');
+  const hr = new Date().getHours();
+  let hello = 'শুভ সকাল';
+  if(hr >= 12 && hr < 16) hello = 'শুভ দুপুর';
+  else if(hr >= 16 && hr < 20) hello = 'শুভ সন্ধ্যা';
+  else if(hr >= 20 || hr < 5) hello = 'শুভ রাত্রি';
+  document.getElementById('helloLine').textContent = hello + ',';
+  document.getElementById('nameLine').textContent = fatherName;
+  document.getElementById('warnLine').textContent = warnMsgs[0] || '';
+  box.style.display = 'block';
+}
+
+function renderTicker(){
+  const t = document.getElementById('channelTicker');
+  if(!channels.length){ t.textContent = ''; return; }
+  t.innerHTML = channels.map(c=>`<span>${c.title}</span>`).join('');
+}
+
+/* ---------------- Feed fetching ---------------- */
+async function fetchChannelVideos(ch, key){
+  let url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=6&playlistId=${ch.uploadsPlaylistId}&key=${key}`;
+  if(ch.nextPageToken) url += `&pageToken=${ch.nextPageToken}`;
+  const r = await fetch(url);
+  const d = await r.json();
+  ch.nextPageToken = d.nextPageToken || null;
+  if(!d.nextPageToken) ch.exhausted = true;
+  if(!d.items) return [];
+  return d.items
+    .filter(it => it.snippet && it.snippet.resourceId && it.snippet.resourceId.videoId && it.snippet.title !== 'Private video' && it.snippet.title !== 'Deleted video')
+    .map(it=>({
+      id: it.snippet.resourceId.videoId,
+      title: it.snippet.title,
+      thumb: (it.snippet.thumbnails.medium || it.snippet.thumbnails.default).url,
+      channelTitle: it.snippet.channelTitle,
+      chId: ch.id,
+      category: ch.category || 'other',
+      publishedAt: it.snippet.publishedAt
+    }));
+}
+
+async function refreshFeed(){
+  if(!channels.length){
+    document.getElementById('emptyState').style.display = 'block';
+    document.getElementById('topActions').style.display = 'none';
+    document.getElementById('filterRow').style.display = 'none';
+    document.getElementById('loadMoreWrap').style.display = 'none';
+    document.getElementById('feedList').innerHTML = '';
+    return;
+  }
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('topActions').style.display = 'flex';
+  document.getElementById('filterRow').style.display = 'flex';
+  document.getElementById('feedList').innerHTML = '<p class="status-msg">লোড হচ্ছে...</p>';
+
+  channels.forEach(ch=>{ ch.nextPageToken = null; ch.exhausted = false; });
+  loadedVideos = [];
+  loadedVideoIds.clear();
+
+  try{
+    const results = await Promise.all(channels.map(ch=>fetchChannelVideos(ch, apiKey)));
+    results.flat().forEach(v=>{
+      if(!loadedVideoIds.has(v.id)){
+        loadedVideoIds.add(v.id);
+        loadedVideos.push(v);
+      }
+    });
+    loadedVideos.sort((a,b)=> new Date(b.publishedAt) - new Date(a.publishedAt));
+    renderFeed();
+    document.getElementById('loadMoreWrap').style.display = 'block';
+  }catch(err){
+    document.getElementById('feedList').innerHTML = `<p class="status-msg error">ভিডিও আনতে সমস্যা হয়েছে। ইন্টারনেট ও API key চেক করুন।</p>`;
+  }
+}
+
+async function loadOlder(){
+  const btn = document.getElementById('loadMoreBtn');
+  btn.textContent = 'লোড হচ্ছে...';
+  const active = channels.filter(ch=>!ch.exhausted);
+  if(!active.length){ btn.textContent = 'আর পুরনো ভিডিও নেই'; return; }
+  const results = await Promise.all(active.map(ch=>fetchChannelVideos(ch, apiKey)));
+  results.flat().forEach(v=>{
+    if(!loadedVideoIds.has(v.id)){
+      loadedVideoIds.add(v.id);
+      loadedVideos.push(v);
+    }
+  });
+  loadedVideos.sort((a,b)=> new Date(b.publishedAt) - new Date(a.publishedAt));
+  renderFeed();
+  btn.textContent = 'আরও পুরনো ভিডিও দেখুন';
+  if(channels.every(ch=>ch.exhausted)){
+    document.getElementById('loadMoreWrap').style.display = 'none';
+  }
+}
+
+function timeAgoBn(dateStr){
+  const diffMs = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diffMs/60000);
+  const hrs = Math.floor(mins/60);
+  const days = Math.floor(hrs/24);
+  if(days >= 30){ const mo = Math.floor(days/30); return `${mo} মাস আগে`; }
+  if(days >= 1) return `${days} দিন আগে`;
+  if(hrs >= 1) return `${hrs} ঘণ্টা আগে`;
+  if(mins >= 1) return `${mins} মিনিট আগে`;
+  return 'এইমাত্র';
+}
+
+function renderFeed(){
+  const list = document.getElementById('feedList');
+  list.innerHTML = '';
+  const toShow = currentFilter === 'all' ? loadedVideos : loadedVideos.filter(v=>v.category === currentFilter);
+  if(!toShow.length){
+    list.innerHTML = '<p class="status-msg">এই বিভাগে এখনো কোনো ভিডিও পাওয়া যায়নি।</p>';
+    return;
+  }
+  toShow.forEach(v=>{
+    const card = document.createElement('div');
+    card.className = 'video-card';
+    card.innerHTML = `
+      <div class="thumb-wrap" data-id="${v.id}">
+        <img src="${v.thumb}" alt="">
+        <div class="play-badge"><span>▶</span></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">${escapeHtml(v.title)}</div>
+        <div class="video-meta"><span class="ch">${escapeHtml(v.channelTitle)}</span><span>${timeAgoBn(v.publishedAt)}</span></div>
+      </div>
+    `;
+    const thumbWrap = card.querySelector('.thumb-wrap');
+    thumbWrap.addEventListener('click', ()=>{
+      if(thumbWrap.dataset.playing) return;
+      thumbWrap.dataset.playing = '1';
+      const playerId = 'ytp-' + v.id + '-' + Math.random().toString(36).slice(2,7);
+      thumbWrap.innerHTML = `<div id="${playerId}" style="width:100%;height:100%;"></div>`;
+      createYtPlayer(playerId, v.id, ()=>{
+        thumbWrap.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#fff;text-align:center;padding:18px;font-size:15px;line-height:1.6;">এই ভিডিওটি এই মুহূর্তে এখানে চালানো যাচ্ছে না।<br>একটু পর আবার চেষ্টা করুন, অথবা অন্য ভিডিও দেখুন।</div>`;
+        delete thumbWrap.dataset.playing;
+      });
+      if(!card.querySelector('.marquee-bar')){
+        const bar = document.createElement('div');
+        bar.className = 'marquee-bar';
+        const pick = warnMsgs[Math.floor(Math.random()*warnMsgs.length)] || '';
+        bar.innerHTML = `<div class="track">${escapeHtml(pick)}</div>`;
+        thumbWrap.insertAdjacentElement('afterend', bar);
+      }
+    });
+    list.appendChild(card);
+  });
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+/* ---------------- Break reminder (every 20-30 min, randomized) ---------------- */
+let breakTimer = null;
+function scheduleBreakReminder(){
+  clearTimeout(breakTimer);
+  const minMs = 20*60*1000, maxMs = 30*60*1000;
+  const delay = minMs + Math.random()*(maxMs - minMs);
+  breakTimer = setTimeout(showBreakOverlay, delay);
+}
+function showBreakOverlay(){
+  if(document.getElementById('breakOverlay')) return;
+  const msg = warnMsgs[Math.floor(Math.random()*warnMsgs.length)] || '';
+  const overlay = document.createElement('div');
+  overlay.className = 'fullscreen-overlay';
+  overlay.id = 'breakOverlay';
+  overlay.innerHTML = `
+    <div class="overlay-box">
+      <div class="icon">⏸</div>
+      <h2>প্রিয় ${escapeHtml(fatherName)},</h2>
+      <p>অনেকক্ষণ ধরে ফোনে ভিডিও দেখছেন। এখন একটু ফোন রেখে চোখ ও শরীরকে বিশ্রাম দিন।</p>
+      <div class="sub">${escapeHtml(msg)}</div>
+      <button class="btn-skip" id="dismissBreakBtn">ঠিক আছে, বুঝেছি</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  document.getElementById('dismissBreakBtn').addEventListener('click', ()=>{
+    overlay.remove();
+    scheduleBreakReminder();
+  });
+}
+scheduleBreakReminder();
+
+/* ---------------- Boot ---------------- */
+renderTicker();
+renderGreeting();
+renderWarnList();
+if(channels.length && apiKey){
+  refreshFeed();
+} else {
+  document.getElementById('emptyState').style.display = 'block';
+}
+if(!channels.length){
+  settingsPanel.style.display = 'block';
+  feedSection.style.display = 'none';
+}
+</script>
+
+</body>
+</html>
